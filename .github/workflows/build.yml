@@ -12,8 +12,31 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle -p android assembleDebug
+      - name: Restore permanent signing key
+        env:
+          SIGNING: ${{ secrets.MYSTOCK_SIGNING }}
+        shell: bash
+        run: |
+          set -eu
+          test -n "$SIGNING" || { echo "Configure MYSTOCK_SIGNING repository secret first"; exit 1; }
+          PASSWORD="${SIGNING%%:*}"
+          echo "::add-mask::$PASSWORD"
+          KEY="$RUNNER_TEMP/mystock.p12"
+          printf '%s' "${SIGNING#*:}" | base64 --decode > "$KEY"
+          chmod 600 "$KEY"
+          echo "MYSTOCK_KEYSTORE=$KEY" >> "$GITHUB_ENV"
+          echo "MYSTOCK_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+      - run: gradle -p android assembleRelease
+      - name: Verify permanent signing certificate
+        shell: bash
+        run: |
+          set -eu
+          TOOL=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$TOOL" verify --print-certs android/app/build/outputs/apk/release/app-release.apk | tee "$RUNNER_TEMP/cert.txt"
+          grep -i '3ef3e69709ae9bebc7b9981bd398b3b854a928df6a3a420cc27ac18adaec04487' "$RUNNER_TEMP/cert.txt"
       - uses: actions/upload-artifact@v4
         with:
           name: MyStock-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/mystock.p12"
