@@ -1,0 +1,3 @@
+package com.mystock.app;
+import android.app.Activity;import android.os.Bundle;import android.webkit.*;
+public class MainActivity extends Activity { public void onCreate(Bundle b){super.onCreate(b);WebView w=new WebView(this);setContentView(w);w.getSettings().setJavaScriptEnabled(true);w.getSettings().setDomStorageEnabled(true);w.setWebViewClient(new WebViewClient());w.setWebChromeClient(new WebChromeClient());w.loadUrl("https://kusimi-lgtm.github.io/MyStock/");}}
