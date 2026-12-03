@@ -1,4 +1,16 @@
 plugins { id 'com.android.application' }
-android { namespace 'com.mystock.app'; compileSdk 35
- defaultConfig { applicationId 'com.mystock.app'; minSdk 26; targetSdk 34; versionCode 2; versionName '1.1' }
+android {
+ namespace 'com.mystock.app'
+ compileSdk 35
+ defaultConfig { applicationId 'com.mystock.app'; minSdk 26; targetSdk 34; versionCode 3; versionName '1.2' }
+ signingConfigs {
+  release {
+   storeFile file(System.getenv('MYSTOCK_KEYSTORE') ?: 'missing.p12')
+   storePassword System.getenv('MYSTOCK_PASSWORD')
+   keyAlias 'mystock'
+   keyPassword System.getenv('MYSTOCK_PASSWORD')
+   storeType 'PKCS12'
+  }
+ }
+ buildTypes { release { signingConfig signingConfigs.release } }
 }
