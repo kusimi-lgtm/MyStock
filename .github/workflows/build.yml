@@ -33,7 +33,7 @@ jobs:
           set -eu
           TOOL=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$TOOL" verify --print-certs android/app/build/outputs/apk/release/app-release.apk | tee "$RUNNER_TEMP/cert.txt"
-          grep -i '3ef3e69709ae9bebc7b9981bd398b3b854a928df6a3a420cc27ac18adaec04487' "$RUNNER_TEMP/cert.txt"
+          grep -i '3ef3e69709ae9bebc7b9981bd398b3854a928df6a3a420cc27ac18adaec04487' "$RUNNER_TEMP/cert.txt"
       - uses: actions/upload-artifact@v4
         with:
           name: MyStock-APK
